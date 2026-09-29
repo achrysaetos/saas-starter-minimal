@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #f5f1e8;
+  --surface: #fffdf8;
+  --ink: #132f32;
+  --ink-muted: #53686a;
+  --line: #c9d1c7;
+  --accent: #06756b;
+  --accent-strong: #05645c;
+  --danger: #a42b2b;
+  --focus: #006fca;
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .button,
+  .button-secondary,
+  .button-danger {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.35rem;
+    padding-inline: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .button {
+    background: var(--accent);
+    color: white;
+  }
+
+  .button:hover {
+    background: var(--accent-strong);
+  }
+
+  .button-secondary {
+    border: 1px solid var(--ink);
+  }
+
+  .button-danger {
+    background: var(--danger);
+    color: white;
+  }
+
+  :is(.button, .button-secondary, .button-danger):disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 0.35rem;
+    background: var(--surface);
+    padding: 1.5rem;
+  }
+
+  .field {
+    margin-top: 0.4rem;
+    width: 100%;
+    border: 1px solid var(--ink-muted);
+    border-radius: 0.35rem;
+    background: white;
+    padding: 0.5rem 0.75rem;
+  }
+}
