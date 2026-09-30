@@ -13,7 +13,7 @@ export async function syncPlan(customerId: string): Promise<Plan> {
   return transaction(async (client) => {
     await client.query("select 1 from accounts where stripe_customer_id = $1 for update", [customerId]);
     const subscriptions = await stripe().subscriptions.list({ customer: customerId, limit: 100 });
-    const plan = planForSubscriptions(subscriptions.data);
+    const plan = planForSubscriptions(subscriptions.data, new Date());
     await client.query("update accounts set plan = $2 where stripe_customer_id = $1", [customerId, plan]);
     return plan;
   });
