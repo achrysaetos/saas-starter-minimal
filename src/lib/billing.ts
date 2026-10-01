@@ -7,11 +7,12 @@ import { stripe } from "./stripe";
 /**
  * Recomputes an account's plan from Stripe's current subscriptions. Every caller
  * reads fresh state under the account row lock, so duplicate or out-of-order
- * webhooks converge on the latest state.
+ * webhooks converge on the latest state. Returns null when no account owns the customer.
  */
-export async function syncPlan(customerId: string): Promise<Plan> {
+export async function syncPlan(customerId: string): Promise<Plan | null> {
   return transaction(async (client) => {
-    await client.query("select 1 from accounts where stripe_customer_id = $1 for update", [customerId]);
+    const account = await client.query("select 1 from accounts where stripe_customer_id = $1 for update", [customerId]);
+    if (account.rowCount === 0) return null;
     const subscriptions = await stripe().subscriptions.list({ customer: customerId, limit: 100 });
     const plan = planForSubscriptions(subscriptions.data, new Date());
     await client.query("update accounts set plan = $2 where stripe_customer_id = $1", [customerId, plan]);

@@ -56,7 +56,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 async function refreshedPlan(account: Account): Promise<Plan> {
   if (!account.stripe_customer_id) return account.plan;
   try {
-    return await syncPlan(account.stripe_customer_id);
+    return (await syncPlan(account.stripe_customer_id)) ?? account.plan;
   } catch (error) {
     console.error("billing page sync failed", error);
     return account.plan;
