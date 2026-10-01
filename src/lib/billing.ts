@@ -36,7 +36,7 @@ export async function createCheckoutUrl(account: Account, plan: PaidPlan): Promi
     billing_address_collection: "auto",
     customer_update: { address: "auto", name: "auto" },
     tax_id_collection: { enabled: true },
-    success_url: `${env("APP_ORIGIN")}/settings/billing`,
+    success_url: `${env("APP_ORIGIN")}/settings/billing?sync=1`,
     cancel_url: `${env("APP_ORIGIN")}/settings/billing`,
   });
   if (!session.url) throw new Error("Stripe returned a Checkout Session without a URL");
@@ -47,7 +47,7 @@ export async function createPortalUrl(customerId: string): Promise<string> {
   const session = await stripe().billingPortal.sessions.create({
     customer: customerId,
     configuration: env("STRIPE_PORTAL_CONFIGURATION_ID"),
-    return_url: `${env("APP_ORIGIN")}/settings/billing`,
+    return_url: `${env("APP_ORIGIN")}/settings/billing?sync=1`,
   });
   return session.url;
 }

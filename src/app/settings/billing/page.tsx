@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 
-import { getAccount } from "@/lib/account";
+import { type Account, getAccount } from "@/lib/account";
 import { syncPlan } from "@/lib/billing";
-import { PAID_PLANS, PLANS } from "@/lib/plans";
+import { PAID_PLANS, type Plan, PLANS } from "@/lib/plans";
 
 import { checkoutAction, portalAction } from "./actions";
 
 export const metadata: Metadata = { title: "Billing" };
 
-export default async function BillingPage() {
+export default async function BillingPage({ searchParams }: { searchParams: Promise<{ sync?: string }> }) {
   const account = await getAccount();
-  // Reading Stripe here reflects a just-finished checkout before its webhook lands.
-  const plan = account.stripe_customer_id ? await syncPlan(account.stripe_customer_id) : account.plan;
+  const plan = (await searchParams).sync ? await refreshedPlan(account) : account.plan;
 
   return (
     <div className="max-w-2xl">
@@ -51,4 +50,15 @@ export default async function BillingPage() {
       </div>
     </div>
   );
+}
+
+/** Checkout and the portal return here before their webhooks may have landed. */
+async function refreshedPlan(account: Account): Promise<Plan> {
+  if (!account.stripe_customer_id) return account.plan;
+  try {
+    return await syncPlan(account.stripe_customer_id);
+  } catch (error) {
+    console.error("billing page sync failed", error);
+    return account.plan;
+  }
 }
