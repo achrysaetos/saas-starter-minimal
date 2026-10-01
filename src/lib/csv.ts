@@ -9,7 +9,7 @@ export function projectsCsv(projects: Project[]): string {
       project.updated_at.toISOString(),
     ].join(","),
   );
-  return ["﻿Name,Description,Created at,Updated at", ...rows].join("\r\n") + "\r\n";
+  return ["\uFEFFName,Description,Created at,Updated at", ...rows].join("\r\n") + "\r\n";
 }
 
 function cell(value: string): string {

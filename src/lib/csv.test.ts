@@ -11,7 +11,7 @@ it("quotes special characters and neutralizes spreadsheet formulas", () => {
   ]);
 
   expect(csv).toBe(
-    "﻿Name,Description,Created at,Updated at\r\n" +
+    "\uFEFFName,Description,Created at,Updated at\r\n" +
       `"'=HYPERLINK(""x"")","line one\nline, two",2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z\r\n` +
       "Plain,,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z\r\n",
   );
