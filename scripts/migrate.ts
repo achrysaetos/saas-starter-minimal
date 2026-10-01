@@ -1,11 +1,12 @@
-import { readFileSync } from "node:fs";
 import pg from "pg";
+
+import { migrate } from "../src/lib/migrate.ts";
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 try {
-  await client.query(readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8"));
-  console.log("Schema is up to date.");
+  const applied = await migrate(client);
+  console.log(applied.length > 0 ? `Applied ${applied.join(", ")}.` : "Schema is up to date.");
 } finally {
   await client.end();
 }

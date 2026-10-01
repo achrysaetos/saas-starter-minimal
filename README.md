@@ -39,7 +39,9 @@ In production, create a Stripe webhook endpoint for the same four events at `<AP
 | `pnpm dev`           | Start the app locally                                     |
 | `pnpm check`         | Lint, typecheck, test, and build                          |
 | `pnpm test`          | Run tests; they reset the database in `TEST_DATABASE_URL` |
-| `pnpm db:migrate`    | Apply `db/schema.sql` (idempotent)                         |
+| `pnpm db:migrate`    | Apply pending `db/migrations/*.sql` files in name order    |
 | `pnpm billing:setup` | Create or update the Stripe prices and Customer Portal    |
 
 `TEST_DATABASE_URL` must point at a disposable database.
+
+To change the schema, add the next numbered file to `db/migrations`, such as `0002_add_column.sql`. Each file runs once, in its own transaction. Never edit a file that has already run.
