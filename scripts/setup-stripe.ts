@@ -24,6 +24,9 @@ for (const plan of PAID_PLANS) {
       tax_behavior: "exclusive",
       lookup_key: lookupKey,
     });
+  } else if (price.unit_amount !== monthlyPrice * 100 || price.currency !== "usd" || price.recurring?.interval !== "month") {
+    // Moving the lookup key to a new price would make subscribers on this one resolve to Free.
+    throw new Error(`${name} price ${price.id} no longer matches src/lib/plans.ts. Migrate subscribers before changing it.`);
   }
   productId ??= typeof price.product === "string" ? price.product : price.product.id;
   priceIds.push(price.id);
